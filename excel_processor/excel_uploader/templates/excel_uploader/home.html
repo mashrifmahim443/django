@@ -1,0 +1,101 @@
+{% extends 'excel_uploader/base.html' %}
+
+{% block title %}Upload Excel File - Excel Processor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-upload"></i> Upload Excel File
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'upload_excel' %}" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                        <h5>Drag & Drop your Excel file here</h5>
+                        <p class="text-muted">or</p>
+                        <input type="file" name="excel_file" id="excelFile" accept=".xlsx,.xls" class="form-control" required>
+                        <small class="form-text text-muted">
+                            Supported formats: .xlsx, .xls
+                        </small>
+                    </div>
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn" disabled>
+                            <i class="fas fa-upload"></i> Upload & Process
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> How it works</h5>
+            </div>
+            <div class="card-body">
+                <ol>
+                    <li>Upload an Excel file (.xlsx or .xls format)</li>
+                    <li>The system will automatically process and store the data</li>
+                    <li>View the processed data in a table format</li>
+                    <li>Access all your uploaded files from the Files section</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('excelFile');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadForm = document.getElementById('uploadForm');
+
+    // File input change handler
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            uploadBtn.disabled = false;
+            uploadArea.innerHTML = `
+                <i class="fas fa-file-excel fa-3x text-success mb-3"></i>
+                <h5>File selected: ${this.files[0].name}</h5>
+                <p class="text-muted">Click "Upload & Process" to continue</p>
+            `;
+        }
+    });
+
+    // Drag and drop handlers
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            fileInput.dispatchEvent(new Event('change'));
+        }
+    });
+
+    // Form submission handler
+    uploadForm.addEventListener('submit', function(e) {
+        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        uploadBtn.disabled = true;
+    });
+});
+</script>
+{% endblock %}
